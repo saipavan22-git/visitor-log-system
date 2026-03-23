@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor log system</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 1. AUTH SCREEN -->
+    <div id="auth-screen">
+        <div id="auth-container">
+            <div class="premium-card auth-box">
+                <div class="auth-header">
+                    <div style="font-size: 3.5rem; margin-bottom: 10px;"></div>
+                    <h2>Visitor Management</h2>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin: 8px 0 0 0;">Secure access to visitor logs</p>
+                </div>
+                <div class="auth-tabs">
+                    <div class="tab active" onclick="switchAuth('login')">Login</div>
+                    <div class="tab" onclick="switchAuth('signup')">Sign Up</div>
+                </div>
+                
+                <!-- Login Form -->
+                <div id="login-form" class="auth-form">
+                    <div class="input-group">
+                        <label>Username</label>
+                        <input type="text" id="l-user" placeholder="admin">
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" id="l-pass" placeholder="Password">
+                    </div>
+                    <button class="btn-grad" style="width: 100%; margin-top: 15px;" onclick="handleLogin()">Secure Login</button>
+                </div>
+
+                <!-- Signup Form -->
+                <div id="signup-form" class="auth-form hidden">
+                    <div class="input-group">
+                        <label>Username</label>
+                        <input type="text" id="s-user" placeholder="Choose a username">
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" id="s-pass" placeholder="Create password">
+                    </div>
+                    <!-- ADDED CONFIRM PASSWORD HERE -->
+                    <div class="input-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="s-pass-confirm" placeholder="Repeat password">
+                    </div>
+                    
+                    <div style="display:flex; gap:10px;">
+                        <div class="input-group" style="flex:1">
+                            <label>Phone</label>
+                            <input type="tel" id="s-phone" placeholder="Mobile No">
+                        </div>
+                        <div class="input-group" style="flex:1">
+                            <label>Purpose</label>
+                            <select id="s-purpose" onchange="toggleOtherPurpose(this)">
+                                <option>Office</option>
+                                <option>School</option>
+                                <option>Event</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <input type="text" id="s-purpose-other" class="hidden" placeholder="Specify..." style="margin-top:-5px">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="s-email" placeholder="name@example.com">
+                    </div>
+
+                    <button class="btn-grad" style="width: 100%; background: var(--secondary);" onclick="handleSignup()">Create Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. CONFIG SCREEN -->
+    <div id="config-screen" class="hidden">
+        <div id="config-overlay">
+            <div class="premium-card config-box">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 2.5rem; margin-bottom: 10px;">🚀</div>
+                    <h2 style="color: var(--primary); margin: 0;">System Setup</h2>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 8px 0 0 0;">Define the data columns for your visitor log</p>
+                </div>
+                <div id="field-list"></div>
+                <button class="btn-outline" style="width:100%; margin-bottom:10px;" onclick="addNewField()">+ Add New Field</button>
+                <button class="btn-grad" style="width: 100%;" onclick="saveConfiguration()">Save & Start</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. MAIN APP SCREEN -->
+    <div id="app-screen" class="hidden">
+        <nav class="navbar">
+            <div class="logo">
+                <div class="logo-icon">V</div>
+                <div class="logo-text">
+                    <h1>Log System</h1>
+                    <div id="display-org-purpose" class="logo-subtitle">LOADING...</div>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap: 20px;">
+                <div class="nav-menu">
+                    <button onclick="navTo('dashboard')" class="nav-btn active">📊 Dashboard</button>
+                    <button onclick="navTo('history')" class="nav-btn">📜 History</button>
+                </div>
+                <button onclick="logout()" style="margin-left:20px; border:none; background:none; color:var(--danger); font-weight:bold; font-size: 0.95rem; cursor: pointer; transition: all 0.3s;">🚪 Logout</button>
+            </div>
+        </nav>
+
+        <div class="app-content">
+            <!-- Dashboard View -->
+            <div id="view-dashboard" class="dashboard-layout">
+                <div class="premium-card entry-panel">
+                    <h3>📝 Entry Login</h3>
+                    <div id="dynamic-form-container"></div>
+                    <button class="btn-grad" style="width: 100%; margin-top:20px;" onclick="checkInVisitor()">✅ Check In Visitor</button>
+                </div>
+                <div class="display-panel">
+                    <div id="visitor-list-container"></div>
+                </div>
+            </div>
+
+            <!-- History View -->
+            <div id="view-history" class="hidden">
+                <div class="premium-card filter-bar">
+                    <input type="text" id="filter-text" placeholder="🔍 Search by name, email, phone..." style="flex:2; min-width: 200px;">
+                    <input type="date" id="filter-date" style="flex:1; min-width: 150px;">
+                    <button class="btn-grad" onclick="applyFilter()" style="min-width: 100px;">🔍 Filter</button>
+                    <div style="border-left:2px solid rgba(124, 58, 237, 0.2); margin:0 10px;"></div>
+                    <button class="btn-outline" onclick="downloadCSV()">📥 Export CSV</button>
+                    <button class="btn-outline" onclick="window.print()">🖨️ Print</button>
+                </div>
+                <div class="table-container">
+                    <table id="history-table">
+                        <thead><tr id="table-head-row"></tr></thead>
+                        <tbody id="table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
